@@ -32,6 +32,9 @@ class RoundaboutCards(private val root: View) {
         drive?.findViewById<View>(R.id.rb_pair_phone)?.setOnClickListener {
             com.andrerinas.openheadunit.roundabout.system.PairPhoneActivity.open(ctx)
         }
+        drive?.findViewById<View>(R.id.rb_open_clips)?.setOnClickListener {
+            com.andrerinas.openheadunit.roundabout.dashcam.ClipsActivity.open(ctx)
+        }
         media?.let { m ->
             m.findViewById<View>(R.id.rb_media_prev)?.setOnClickListener { watcher.send(MediaAction.PREVIOUS) }
             m.findViewById<View>(R.id.rb_media_toggle)?.setOnClickListener { watcher.send(MediaAction.TOGGLE) }

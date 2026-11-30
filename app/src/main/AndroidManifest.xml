@@ -86,6 +86,9 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- Declared so the microphone type can be claimed; it is only ever requested when
@@ -622,6 +625,19 @@
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
+
+        <activity
+            android:name="com.andrerinas.openheadunit.roundabout.dashcam.ClipsActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:theme="@style/AppTheme" />
+
+        <!-- roundabout dashcam loop recorder -->
+        <service
+            android:name="com.andrerinas.openheadunit.roundabout.dashcam.DashcamService"
+            android:exported="false"
+            android:foregroundServiceType="camera" />
 
         <receiver
             android:name="com.andrerinas.openheadunit.roundabout.system.PairingReceiver"

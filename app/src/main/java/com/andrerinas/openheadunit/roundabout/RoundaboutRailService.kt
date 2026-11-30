@@ -46,6 +46,8 @@ import com.andrerinas.openheadunit.main.AppLauncher
 import com.andrerinas.openheadunit.main.FavoriteAppsPolicy
 import com.andrerinas.openheadunit.main.FavoriteTarget
 import com.andrerinas.openheadunit.main.MainActivity
+import com.andrerinas.openheadunit.roundabout.dashcam.ClipsActivity
+import com.andrerinas.openheadunit.roundabout.dashcam.DashcamService
 import com.andrerinas.openheadunit.utils.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -72,6 +74,23 @@ class RoundaboutRailService : Service() {
     private lateinit var aaRing: View
     private lateinit var contextButton: FrameLayout
     private lateinit var contextIcon: ImageView
+    private lateinit var recButton: FrameLayout
+    private lateinit var recIcon: ImageView
+    private lateinit var recLabel: TextView
+    private var recStarted = 0L
+    private var blink = false
+    private var wasCharging: Boolean? = null
+    // 1 redraw/s while recording ; blink dot + elapsed time
+    private val recTick = object : Runnable {
+        override fun run() {
+            if (recStarted == 0L) return
+            blink = !blink
+            val sec = (System.currentTimeMillis() - recStarted) / 1000
+            recLabel.text = (if (blink) "● " else "○ ") + "%d:%02d".format(sec / 60, sec % 60)
+            recButton.background = recBg(if (blink) REC_RED else REC_DIM)
+            main.postDelayed(this, 1000)
+        }
+    }
 
     private var volumePanel: View? = null
     // setup running -> rail = clock only <- no way out of setup half done
@@ -139,6 +158,24 @@ class RoundaboutRailService : Service() {
             }
         }
         scope.launch { NavAccessibility.current.collect { renderPlace() } }
+        scope.launch {
+            DashcamService.recording.collect { on ->
+                recStarted = if (on) System.currentTimeMillis() else 0L
+                main.removeCallbacks(recTick)
+                renderRec(on)
+                if (on) recTick.run()
+            }
+        }
+        scope.launch {
+            DashcamService.events.collect {
+                android.widget.Toast.makeText(this@RoundaboutRailService, R.string.rb_dashcam_event_saved, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+        scope.launch {
+            DashcamService.failures.collect {
+                android.widget.Toast.makeText(this@RoundaboutRailService, R.string.rb_dashcam_failed, android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
@@ -276,6 +313,24 @@ class RoundaboutRailService : Service() {
             LinearLayout.LayoutParams(dp(40f), dp(2f)).apply { topMargin = dp(10f) })
         apps = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
         panel.addView(apps, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(4f) })
+
+        recLabel = TextView(this).apply {
+            setTextColor(REC_RED)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            typeface = font ?: Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            visibility = View.GONE
+        }
+        panel.addView(recLabel, LinearLayout.LayoutParams(-2, -2))
+        // dashcam: tap = start/stop ; long press = keep clip (recording) | open recordings (idle)
+        recIcon = ImageView(this).apply { setImageResource(R.drawable.ic_sym_videocam_fill); setColorFilter(color(R.color.rb_text)) }
+        recButton = button(recIcon, R.drawable.rb_rail_btn) { DashcamService.toggle(this) }
+        recButton.setOnLongClickListener {
+            if (!(DashcamService.recording.value && DashcamService.saveEvent())) { hideVolume.run(); ClipsActivity.open(this) }
+            true
+        }
+        panel.addView(recButton.also { (it.layoutParams as LinearLayout.LayoutParams).bottomMargin = dp(6f) })
+        renderRec(DashcamService.recording.value)
 
         val gear = ImageView(this).apply { setImageResource(R.drawable.ic_settings_white); setColorFilter(color(R.color.rb_text)) }
         panel.addView(button(gear, R.drawable.rb_rail_btn) { openSettings() }.also {
@@ -517,6 +572,30 @@ class RoundaboutRailService : Service() {
         val status = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
         val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
         battery.text = (if (charging) "⚡" else "") + "${level * 100 / scale}%"
+        autoDashcam(charging)
+    }
+
+    // auto dashcam: plug = car on -> rec ; unplug = car off -> stop ; first reading = no stop
+    private fun autoDashcam(charging: Boolean) {
+        val prev = wasCharging
+        wasCharging = charging
+        if (charging == prev || !DashcamService.autoRecord(this)) return
+        if (charging && !DashcamService.recording.value) DashcamService.start(this)
+        else if (!charging && prev == true) DashcamService.stop(this)
+    }
+
+    private fun recBg(fill: Int) = GradientDrawable().apply {
+        setColor(fill)
+        cornerRadius = dp(16f).toFloat()
+    }
+
+    private fun renderRec(on: Boolean) {
+        if (!::recButton.isInitialized) return
+        if (on) recButton.background = recBg(REC_RED)
+        else recButton.background = ContextCompat.getDrawable(this, R.drawable.rb_rail_btn)
+        recIcon.setColorFilter(if (on) Color.WHITE else color(R.color.rb_text))
+        recLabel.visibility = if (on) View.VISIBLE else View.GONE
+        recButton.contentDescription = getString(if (on) R.string.rb_dashcam_stop else R.string.rb_dashcam_start)
     }
 
     private fun renderPlace() {
@@ -685,6 +764,8 @@ class RoundaboutRailService : Service() {
         private const val EXTRA_STREAM = "android.media.EXTRA_VOLUME_STREAM_TYPE"
         const val EXTRA_EXIT_MENU = "rb_exit_menu"
         private const val MIN_BRIGHTNESS = 10
+        private val REC_RED = Color.rgb(0xE5, 0x39, 0x35)
+        private val REC_DIM = Color.rgb(0x7A, 0x22, 0x20)
         private const val OVERSCAN_KEY = "rb-overscan-applied"
 
         val projectionOnTop: Boolean get() = resumed?.get() is AapProjectionActivity

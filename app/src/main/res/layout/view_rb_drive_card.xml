@@ -97,6 +97,27 @@
                 android:textColor="@color/rb_text"
                 android:textSize="16sp" />
         </LinearLayout>
+
+        <!-- dashcam recordings -> ClipsActivity -->
+        <FrameLayout
+            android:id="@+id/rb_open_clips"
+            android:layout_width="64dp"
+            android:layout_height="52dp"
+            android:layout_marginLeft="10dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/rb_rail_btn"
+            android:clickable="true"
+            android:contentDescription="@string/rb_clips_title"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_sym_videocam_fill"
+                android:tint="@color/rb_text" />
+        </FrameLayout>
         </LinearLayout>
     </LinearLayout>
 
