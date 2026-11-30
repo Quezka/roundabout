@@ -2180,4 +2180,14 @@
     <string name="rb_clips_none">No recordings yet</string>
     <string name="rb_clips_older">Older clip</string>
     <string name="rb_clips_newer">Newer clip</string>
+    <string name="rb_rearcam_title">Rear camera</string>
+    <string name="rb_rearcam_close">Close rear camera</string>
+    <string name="rb_rearcam_searching">Looking for the rear camera…\nIs the car on?</string>
+    <string name="rb_rearcam_connecting">Connecting to the rear camera…</string>
+    <string name="rb_rearcam_waiting">Waiting for the picture…</string>
+    <string name="rb_rearcam_no_wifi">Wi‑Fi is off and could not be turned on</string>
+    <string name="rb_rearcam_password">Password for %1$s</string>
+    <string name="rb_rearcam_guides">Guides</string>
+    <string name="rb_rearcam_mirror">Mirror</string>
+    <string name="rb_rearcam_flip">Upside down</string>
 </resources>

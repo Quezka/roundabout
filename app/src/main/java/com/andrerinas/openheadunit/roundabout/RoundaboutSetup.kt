@@ -10,6 +10,7 @@ object RoundaboutSetup {
     private const val INSET_V2 = "rb-rail-overscan-v2"
     private const val TEXTURE_V3 = "rb-texture-view-v3"
     private const val MEDIA_SYNC_V4 = "rb-media-sync-v4"
+    private const val REARCAM_GESTURE_V5 = "rb-rearcam-gesture-v5"
 
     fun migrate(context: Context, settings: Settings) {
         val prefs = context.getSharedPreferences(Settings.PREFS_NAME, Context.MODE_PRIVATE)
@@ -28,6 +29,15 @@ object RoundaboutSetup {
         if (!prefs.getBoolean(MEDIA_SYNC_V4, false)) {
             settings.syncMediaSessionWithAaMetadata = true
             prefs.edit().putBoolean(MEDIA_SYNC_V4, true).apply()
+        }
+        // 2-finger swipe from right edge: fullscreen toggle = no-op here (systemui off) -> rear camera
+        // only if user never picked an action for it
+        if (!prefs.getBoolean(REARCAM_GESTURE_V5, false)) {
+            if (prefs.getString(Settings.GestureSlot.RIGHT.key, null) == null) {
+                settings.setGestureAction(Settings.GestureSlot.RIGHT,
+                    com.andrerinas.openheadunit.input.InputAction.Local(com.andrerinas.openheadunit.input.LocalAction.REAR_CAMERA))
+            }
+            prefs.edit().putBoolean(REARCAM_GESTURE_V5, true).apply()
         }
         // no lock screen here (systemui off) ; keyguard state reads "locked" -> input hold blocks aa
         // every start <- auto-optimize / restore can turn it back on

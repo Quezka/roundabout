@@ -9,7 +9,8 @@ enum class LocalAction(val id: String) {
     EXIT_DIALOG("exit"),
     TOGGLE_FULLSCREEN("fullscreen"),
     NIGHT_OVERLAY("overlay"),
-    DIM_SCREEN("dim");
+    DIM_SCREEN("dim"),
+    REAR_CAMERA("rearcam");
 
     companion object {
         fun fromId(id: String): LocalAction? = values().firstOrNull { it.id == id }

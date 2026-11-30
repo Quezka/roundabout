@@ -18,6 +18,7 @@ object ActionCatalog {
         Entry(R.string.gesture_action_toggle_fullscreen, InputAction.Local(LocalAction.TOGGLE_FULLSCREEN)),
         Entry(R.string.gesture_action_night_overlay, InputAction.Local(LocalAction.NIGHT_OVERLAY)),
         Entry(R.string.gesture_action_dim_screen, InputAction.Local(LocalAction.DIM_SCREEN)),
+        Entry(R.string.rb_rearcam_title, InputAction.Local(LocalAction.REAR_CAMERA)),
     )
 
     val aaKeys = listOf(

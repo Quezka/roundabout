@@ -48,6 +48,7 @@ import com.andrerinas.openheadunit.main.FavoriteTarget
 import com.andrerinas.openheadunit.main.MainActivity
 import com.andrerinas.openheadunit.roundabout.dashcam.ClipsActivity
 import com.andrerinas.openheadunit.roundabout.dashcam.DashcamService
+import com.andrerinas.openheadunit.roundabout.rearcam.RearCamActivity
 import com.andrerinas.openheadunit.utils.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -329,7 +330,14 @@ class RoundaboutRailService : Service() {
             if (!(DashcamService.recording.value && DashcamService.saveEvent())) { hideVolume.run(); ClipsActivity.open(this) }
             true
         }
-        panel.addView(recButton.also { (it.layoutParams as LinearLayout.LayoutParams).bottomMargin = dp(6f) })
+        // rear camera beside rec ; one row <- rail height tight (601 dp)
+        val camIcon = ImageView(this).apply { setImageResource(R.drawable.rb_ic_rearcam); setColorFilter(color(R.color.rb_text)) }
+        val camButton = button(camIcon, R.drawable.rb_rail_btn) { hideVolume.run(); RearCamActivity.open(this) }
+        camButton.contentDescription = getString(R.string.rb_rearcam_title)
+        val camRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        camRow.addView(recButton, LinearLayout.LayoutParams(dp(46f), dp(48f)))
+        camRow.addView(camButton, LinearLayout.LayoutParams(dp(46f), dp(48f)).apply { leftMargin = dp(4f) })
+        panel.addView(camRow, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = dp(6f) })
         renderRec(DashcamService.recording.value)
 
         val gear = ImageView(this).apply { setImageResource(R.drawable.ic_settings_white); setColorFilter(color(R.color.rb_text)) }

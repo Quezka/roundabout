@@ -633,6 +633,14 @@
             android:screenOrientation="landscape"
             android:theme="@style/AppTheme" />
 
+        <activity
+            android:name="com.andrerinas.openheadunit.roundabout.rearcam.RearCamActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape"
+            android:theme="@style/AppTheme" />
+
         <!-- roundabout dashcam loop recorder -->
         <service
             android:name="com.andrerinas.openheadunit.roundabout.dashcam.DashcamService"

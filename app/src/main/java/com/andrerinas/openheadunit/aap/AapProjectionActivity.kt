@@ -2564,6 +2564,10 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             showExitDialog()
             true
         }
+        GestureOutcomePolicy.Outcome.OpenRearCamera -> {
+            com.andrerinas.openheadunit.roundabout.rearcam.RearCamActivity.open(this)
+            true
+        }
         GestureOutcomePolicy.Outcome.ToggleDimmer -> {
             commManager.dimState.toggle()
             true
